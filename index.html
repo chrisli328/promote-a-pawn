@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#122519">
+<title>Promote a Pawn (prototype)</title>
+<meta name="description" content="Chess battles for your phone. Beat the Warlord, win grain, promote your pawns.">
+<link rel="icon" href="assets/piece-p-P.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Promote a Pawn">
+<meta property="og:description" content="Chess battles for your phone. Beat the Warlord, win grain, promote your pawns.">
+<meta property="og:url" content="https://chrisli328.github.io/promote-a-pawn/">
+<meta property="og:image" content="https://chrisli328.github.io/promote-a-pawn/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chrisli328.github.io/promote-a-pawn/img/share.jpg">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-lb="off">
+<div id="app">
+
+  <!-- loading -->
+  <section id="scr-load" class="screen show">
+    <div class="load-box">
+      <div class="load-title">Promote a Pawn</div>
+      <div class="load-bar"><i id="load-fill"></i></div>
+    </div>
+  </section>
+
+  <!-- Battle tab: the level's island, its goal, and the one big button -->
+  <section id="scr-home" class="screen meta">
+    <header class="topbar">
+      <div class="pill">
+        <span class="hp"><img data-ic="ic.grain" alt=""><b id="home-grain">0</b></span>
+        <i class="sep"></i>
+        <span class="hp"><img data-ic="ic.star" alt=""><b id="home-stars">0</b></span>
+      </div>
+      <button class="chip menu" data-act="settings" aria-label="Menu"></button>
+    </header>
+    <div class="ttl">
+      <div class="ch">Chapter I &nbsp;The Red Frontier</div>
+      <div class="nm" id="home-name"></div>
+      <em class="boss-tag" id="home-boss" hidden>BOSS</em>
+      <div class="ob"><span id="home-obj"></span><span class="stars" id="home-got"></span></div>
+    </div>
+    <div class="stage"><div class="scene-box" id="home-scene"></div></div>
+    <div class="home-foot">
+      <div class="panel home-panel" id="home-panel"></div>
+      <div class="home-btns">
+        <button class="bron" data-act="map" id="btn-map"><i class="o"><img data-ic="ui.map" alt=""></i><span>Map</span></button>
+        <button class="seal big" id="home-go"><b>Battle!</b></button>
+        <button class="bron r" data-act="camp" id="btn-build"><i class="o"><img data-ic="ui.hammer" alt=""></i><span>Build</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- chapter map -->
+  <section id="scr-map" class="screen meta">
+    <div class="map-img" id="map-img"><div class="map-nodes" id="map-nodes"></div><div class="panel map-drops" id="map-drops"></div></div>
+    <header class="topbar">
+      <div class="pill">
+        <span class="hp"><img data-ic="ic.grain" alt=""><b id="map-grain">0</b></span>
+        <i class="sep"></i>
+        <span class="hp"><img data-ic="ic.star" alt=""><b id="map-stars">0</b></span>
+      </div>
+      <button class="chip menu" data-act="settings" aria-label="Menu"></button>
+    </header>
+    <div class="ttl map-ttl"><span class="c1">Chapter I</span> The Red Frontier</div>
+    <button class="chip close map-x" data-act="home" aria-label="Close"></button>
+    <button class="seal map-go" id="map-go"><b id="map-go-t">Battle!</b><small id="map-go-lv"></small></button>
+  </section>
+
+  <!-- battle -->
+  <section id="scr-battle" class="screen">
+    <!-- round 19: the map fills the screen; no frames. Pause chip, one pill (turns, banners), reserve medallions. -->
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board"></canvas>
+      <button class="pause-chip" data-act="settings" aria-label="Pause"></button>
+      <div class="hud-pill" id="hud-pill">
+        <span class="hp-item" id="turn-medal"><img data-ic="ic.hourglass"><b id="hud-turn">1/10</b></span>
+        <i class="hp-sep"></i>
+        <span class="hp-item hp-ban" id="rl-ban"><img data-ic="ic.flag"><b><span id="rl-ban-n">0</span>/<span id="rl-ban-g">12</span></b><img class="rl-star" id="rl-star" data-ic="ic.star0"></span>
+        <i class="hp-sep" id="hud-camps-sep"></i>
+        <span class="hp-item hp-camps" id="hud-camps"><img data-ic="ter.tent.p"><b id="hud-camps-n">0/2</b></span>
+      </div>
+      <div class="phase" id="phase"><span>Your Move</span></div>
+      <div class="toast" id="toast"></div>
+      <div class="announce" id="announce"><div class="an-brush"></div><b id="an-txt"></b><small id="an-sub"></small></div>
+      <div class="tray" id="tray"></div>
+      <button class="seal-btn" id="btn-battle"><span>Battle!</span></button>
+      <div class="info-bubble" id="hud-info"></div>
+      <div class="advisor" id="advisor"><p id="adv-txt"></p></div>
+    </div>
+  </section>
+
+  <!-- Army tab -->
+  <section id="scr-army" class="screen meta">
+    <header class="topbar">
+      <div class="pill">
+        <span class="hp"><img data-ic="ic.grain" alt=""><b id="army-grain">0</b></span>
+        <i class="sep"></i>
+        <span class="hp"><img data-ic="ic.swords" alt=""><b id="army-count">0</b><small id="army-cap"></small></span>
+      </div>
+      <button class="chip menu" data-act="settings" aria-label="Menu"></button>
+    </header>
+    <h1 class="scr-h">Army</h1>
+    <div class="panel army-panel">
+      <div class="army-grid" id="army"></div>
+      <p class="army-hint" id="army-hint"></p>
+    </div>
+  </section>
+
+  <!-- Camp tab -->
+  <section id="scr-camp" class="screen meta">
+    <header class="topbar">
+      <div class="pill">
+        <span class="hp"><img data-ic="ic.star" alt=""><b id="camp-stars">0</b></span>
+        <i class="sep"></i>
+        <span class="hp"><img data-ic="ui.hammer" alt=""><b id="camp-built">0</b><small id="camp-total"></small></span>
+      </div>
+      <button class="chip menu" data-act="settings" aria-label="Menu"></button>
+    </header>
+    <h1 class="scr-h">Camp</h1>
+    <div class="stage camp-stage"><div class="scene-box"><div class="camp-builds" id="camp-builds"></div></div></div>
+    <div class="panel camp-panel" id="camp-panel"></div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="army"><img data-ic="ic.swords" alt=""><span>Army</span><i class="bd" id="tab-army-bd" hidden>!</i></button>
+    <button data-tab="home"><img data-ic="piece.p.K" alt=""><span>Battle</span></button>
+    <button data-tab="camp"><img data-ic="ui.tent" alt=""><span>Camp</span></button>
+  </nav>
+
+  <div class="modal" id="modal"></div>
+  <div class="fx-layer" id="fx-layer"></div>
+</div>
+
+<script src="assets/manifest.js"></script>
+<script src="assets/board/board.js"></script>
+<script src="js/data.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/view.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
