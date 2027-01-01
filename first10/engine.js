@@ -75,11 +75,12 @@ class Pos {
   make(i, t, q) {
     const from = this.pq[i], ot = this.pt[i], oo = this.over;
     this.bd[from] = -1;
-    if (q >= 0) { this.pq[q] = -1; if (ISK[this.pt[q]]) this.over = this.ps[q] === 1 ? 1 : -1; }
+    if (q >= 0) { this.pq[q] = -1; if (ISK[this.pt[q]]) this.over = this.ps[q] === 1 ? 1 : -1; else if (this.ps[q] === 1 && this.alone()) this.over = 1; }
     this.bd[t] = i; this.pq[i] = t;
     if (ISP[ot] && rowOf[t] === (this.ps[i] === 0 ? this.top : RO - 1)) this.pt[i] = IDX.queen;
     return [i, from, t, q, ot, oo];
   }
+  alone() { if (!this.hold) return false; for (let k = 0; k < this.pt.length; k++) if (this.ps[k] === 1 && k !== this.wk && this.pq[k] >= 0) return false; return true; }
   undo(m) { const [i, from, t, q, ot, oo] = m; this.bd[t] = -1; this.pt[i] = ot; this.pq[i] = from; this.bd[from] = i; if (q >= 0) { this.pq[q] = t; this.bd[t] = q; } this.over = oo; }
 }
 const capBuf = [];
@@ -257,7 +258,7 @@ const kingHit = (p, side) => { const k = side === 0 ? p.pk : p.wk, b = p.gen(1 -
 function choose(p, side, br, rng, seen) {
   let ms = ordered(p, side); if (!ms.length) return null;
   const win = ms.find(m => m[2] >= 0 && ISK[p.pt[m[2]]]); if (win) return win;
-  const ok = ms.filter(m => { const un = p.make(m[0], m[1], m[2]); const h = !p.over && kingHit(p, side); p.undo(un); return !h; }); if (ok.length) ms = ok;
+  const ok = ms.filter(m => { const un = p.make(m[0], m[1], m[2]); const h = !p.over && kingHit(p, side); p.undo(un); return !h; }); if (ok.length) ms = ok; if (br.nk && !kingHit(p, side)) { const z = ms.filter(m => m[0] !== p.pk || m[2] >= 0); if (z.length) ms = z; }
   const lazy = br.miss && rng() < br.miss; let live = 0; for (let i = 0; i < p.pq.length; i++) if (p.pq[i] >= 0) live++;
   const d = lazy ? 0 : br.d - 1 + (live <= 7 && br.d > 1 ? 1 : 0), q = lazy ? 0 : br.q; let best = null, bv = -Infinity;
   for (const m of ms) {
