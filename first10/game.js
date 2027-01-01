@@ -43,8 +43,14 @@ const slot = () => { const x = LV.SHOP[S.cas]; return x ? { lv: x[0], g: x[1] } 
 const nextNew = () => { for (let n = S.lv; n <= LAST; n++) if (L[n - 1].nu) return { n, u: L[n - 1].nu }; return null; };
 function show(s) { lock(); if (s !== screen) { calm(); $('#tip').className = ''; } screen = s; uncam(); fightEl.classList.toggle('on', s === 'fight'); view.classList.toggle('on', s !== 'fight'); view.className = view.classList.contains('on') ? 'on v-' + s : ''; point(); save(); }
 let toT; const toast = (t, red, ms) => { const e = $('#tip'); e.textContent = t; e.className = 'on' + (red ? ' red' : ''); clearTimeout(toT); toT = setTimeout(() => e.className = '', ms || 1700); };
-function point(x, y) { if (x === undefined) { hand.setAttribute('class', ''); return; } hand.style.left = x + 'px'; hand.style.top = y + 'px'; hand.setAttribute('class', 'on'); }
-const pointAt = q => { const e = typeof q === 'string' ? $(q) : q; if (!e) return; const a = e.getBoundingClientRect(), b = scr.getBoundingClientRect(), k = b.width / 390; point((a.left + a.width * .55 - b.left) / k, (a.top + a.height * .6 - b.top) / k); };
+let PT = null;
+function point(f) {
+  PT = f || null; const p = f && f(); if (!p) { hand.setAttribute('class', ''); return; }
+  const hx = p[0] + 43 > 390 ? -1 : 1, hy = p[1] + 69 > (window.LAY ? LAY.H : 844) ? -1 : 1, s = hand.style; s.transition = hand.getAttribute('class') ? '' : 'opacity .15s';
+  s.setProperty('--hx', hx); s.setProperty('--hy', hy); s.left = (hx < 0 ? p[2] : p[0]) + 'px'; s.top = (hy < 0 ? p[3] : p[1]) + 'px'; hand.setAttribute('class', 'on');
+}
+addEventListener('resize', () => PT && point(PT));
+const pointAt = q => { const f = () => { const e = typeof q === 'string' ? $(q) : q; if (!e || !e.isConnected) return; const a = e.getBoundingClientRect(), b = scr.getBoundingClientRect(), k = b.width / 390, X = f => (a.left + a.width * f - b.left) / k, Y = f => (a.top + a.height * f - b.top) / k; return [X(.55), Y(.6), X(.45), Y(.16)]; }; point(f); setTimeout(() => PT === f && point(f), 420); };
 const fr = () => G.fr[MAPN(F.l.m)[0]], fx = x => fr()[1] + fr()[0] * x, fyy = y => fr()[2] + fr()[0] * y;
 const cx = c => G.BX + G.CW * (c + .5), fy = r => G.BY + G.CH * (r + .88), BS = 36.7;
 function skin(o) { const [w, h, x] = DIM[o.u], im = o.el.lastChild; im.src = src(o.u, o.e); im.style.cssText = `width:${w * BS}px;height:${h * BS}px;left:${-w * BS * x}px;top:${-h * BS}px`; o.el.style.setProperty('--w', w * BS * (o.u === 'elephant' ? .62 : .98) + 'px'); o.el.style.setProperty('--h', h * BS + 'px'); o.w = w * BS; o.h = h * BS; o.x = x; }
@@ -114,7 +120,7 @@ async function go(m) {
 }
 function hint() {
   if (!F || F.n > 3 || F.phase !== 'play' || F.busy) return point(); clearTimeout(F.ht); point(); const me = run, d = window.FAST ? 5 : F.n === 1 && !F.took ? 260 : F.n === 1 ? 2600 : 5500;
-  F.ht = setTimeout(() => { if (me !== run || F.busy || F.phase !== 'play' || screen !== 'fight') return; if (!F.hm) { const l = legal(); let m = C.choose(F.P, 0, { d: 2, q: 2, n: .02, miss: 0 }, F.rng, F.s0); if (!m || !l.some(x => x[0] === m[0] && x[1] === m[1])) m = l[0]; F.hm = m; } if (!F.hm) return; const s = F.sel === F.hm[0] ? F.hm[1] : F.P.pq[F.hm[0]]; if (!ov.hidden) return; point(fx(cx(s % CO)) + 4, fyy(G.BY + G.CH * (((s / CO) | 0) + (F.sel === F.hm[0] ? .55 : .35))) - DY()); }, d);
+  F.ht = setTimeout(() => { if (me !== run || F.busy || F.phase !== 'play' || screen !== 'fight') return; if (!F.hm) { const l = legal(); let m = C.choose(F.P, 0, { d: 2, q: 2, n: .02, miss: 0 }, F.rng, F.s0); if (!m || !l.some(x => x[0] === m[0] && x[1] === m[1])) m = l[0]; F.hm = m; } if (!F.hm) return; const s = F.sel === F.hm[0] ? F.hm[1] : F.P.pq[F.hm[0]]; if (!ov.hidden) return; const on = F.sel === F.hm[0], cy = f => fyy(G.BY + G.CH * (((s / CO) | 0) + f)) - DY(), c0 = () => fx(cx(s % CO)); point(() => [c0() + 4, cy(on ? .55 : .35), c0() - 4, cy(on ? .35 : .1)]); }, d);
 }
 async function end(w) {
   const me = run; F.phase = 'end'; clearTimeout(F.ht); point(); await wait(520); if (me !== run) return; $('#tip').className = ''; const n = F.n, hurt = hits(); wound(hurt); S.duel = null; track('end', n, w, F.mv, S.sec - F.sec, F.lost.length); window.lastEnd = w; if (w > 0) did('win'); lock(420); sfx(w > 0 ? 'victory' : 'defeat');

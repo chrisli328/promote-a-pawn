@@ -149,6 +149,8 @@ em.nb{margin-top:-10px;font-size:16px!important;line-height:26px!important;paddi
 .seal:active{transform:scale(.955)}
 .rgs>div.hop .tk{animation:hop .36s ease-out}@keyframes hop{35%{transform:scale(1.26)}70%{transform:scale(.95)}}
 #bt{text-transform:uppercase}
+#hand{filter:drop-shadow(0 calc(4px*var(--hy,1)) 4px rgba(20,10,0,.5))}#hand.on{animation-name:tpf}
+@keyframes tpf{0%,100%{transform:scale(var(--hx,1),var(--hy,1)) translate(5px,7px) rotate(-3deg)}50%{transform:scale(var(--hx,1),var(--hy,1)) scale(.93)}}
 .slim .hb{top:12px;height:32px;border-radius:16px;padding:0 13px 0 9px}
 .slim .hb span{font-size:16px;gap:5px}.slim .hb .ic{width:21px;height:21px}.slim .hb hr{height:16px;margin:0 10px}
 .slim #mn,.slim #quit{width:34px;height:34px;top:11px}.slim #mn svg,.slim #quit svg{width:17px}
